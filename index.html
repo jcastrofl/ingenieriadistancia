@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Coordinación Académica | Universidad Continental</title>
+    <meta name="description" content="Portal interno para la gestión, comunicación y seguimiento académico de las carreras de Ingeniería de Sistemas e Informática e Ingeniería Empresarial en modalidad A Distancia de la Universidad Continental.">
+    <!-- TODO: Reemplazar el favicon por el oficial de la universidad -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>UC</text></svg>">
+
+    <style>
+        /* --- Paleta de Colores y Variables Globales --- */
+        /* TODO: Ajustar la paleta de colores a la identidad visual oficial de la Universidad Continental. */
+        :root {
+            --color-primario-azul-oscuro: #0A2342;
+            --color-primario-azul-medio: #0B4F6C;
+            --color-acento-dorado: #C0A062;
+            --color-acento-dorado-oscuro: #A98B4F;
+            --color-fondo-claro: #F9F9F9;
+            --color-blanco: #FFFFFF;
+            --color-gris-texto: #333333;
+            --color-gris-secundario: #6c757d;
+            --color-gris-borde: #E0E0E0;
+            --color-exito: #28a745;
+            --color-alerta: #dc3545;
+            --color-info: #17a2b8;
+            --sombra-suave: 0 4px 12px rgba(10, 35, 66, 0.08);
+            --sombra-profunda: 0 8px 24px rgba(10, 35, 66, 0.12);
+            --radio-borde: 8px;
+            --transicion-rapida: all 0.3s ease-in-out;
+        }
+
+        /* --- Reseteo y Estilos Base --- */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { transition: none !important; animation: none !important; }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.7;
+            color: var(--color-gris-texto);
+            background-color: var(--color-blanco);
+        }
+
+        /* --- Utilidades --- */
+        .container {
+            max-width: 1280px;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 0 2rem;
+        }
+
+        section {
+            padding: 5rem 0;
+            border-top: 1px solid var(--color-gris-borde);
+        }
+        
+        main section:first-of-type {
+            border-top: none;
+        }
+
+        section:nth-of-type(even) {
+            background-color: var(--color-fondo-claro);
+        }
+
+        h1, h2, h3 {
+            color: var(--color-primario-azul-oscuro);
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 { font-size: clamp(2.5rem, 5vw, 3.5rem); }
+        h2 { font-size: clamp(2rem, 4vw, 2.5rem); text-align: center; margin-bottom: 3rem; }
+        h2::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background-color: var(--color-acento-dorado);
+            margin: 0.75rem auto 0;
+            border-radius: 2px;
+        }
+        h3 { font-size: 1.5rem; color: var(--color-primario-azul-medio); }
+
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 1.8rem;
+            border-radius: var(--radio-borde);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transicion-rapida);
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .btn-primario {
+            background-color: var(--color-acento-dorado);
+            color: var(--color-primario-azul-oscuro);
+        }
+
+        .btn-primario:hover, .btn-primario:focus {
+            background-color: var(--color-acento-dorado-oscuro);
+            transform: translateY(-3px);
+            box-shadow: var(--sombra-profunda);
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--color-acento-dorado);
+            outline-offset: 3px;
+        }
+        
+        img { max-width: 100%; height: auto; display: block; }
+
+        /* --- Header y Navegación --- */
+        .main-header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            box-shadow: var(--sombra-suave);
+            padding: 1.5rem 0;
+            transition: padding 0.3s ease, background-color 0.3s ease;
+        }
+        .main-header.scrolled {
+             padding: 1rem 0;
+             background-color: rgba(255, 255, 255, 0.95);
+        }
+
+        .main-header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--color-primario-azul-oscuro);
+            text-decoration: none;
+        }
+
+        .main-nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        .main-nav a {
+            padding: 0.5rem 1rem;
+            text-decoration: none;
+            color: var(--color-primario-azul-medio);
+            font-weight: 600;
+            position: relative;
+        }
+
+        .main-nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 1rem;
+            right: 1rem;
+            height: 3px;
+            background-color: var(--color-acento-dorado);
+            border-radius: 2px;
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .main-nav a:hover::after, .main-nav a.active::after {
+            transform: scaleX(1);
+        }
+        
+        .main-nav a.active {
+            color: var(--color-primario-azul-oscuro);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--color-primario-azul-oscuro);
+        }
+
+        /* --- Sección Hero --- */
+        #inicio {
+            min-height: 95vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--color-blanco);
+            position: relative;
+            overflow: hidden;
+            padding: 2rem 0;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* TODO: Reemplazar por una imagen de fondo oficial y de alta calidad. */
+            background-image: linear-gradient(to top, rgba(10, 35, 66, 0.9), rgba(10, 35, 66, 0.7)), url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+        }
+
+        .hero-content { max-width: 800px; }
+        .hero-content .logo { color: var(--color-blanco); font-size: 2rem; margin-bottom: 1rem; opacity: 0.9; }
+        .hero-content h1 { color: var(--color-blanco); margin-bottom: 1.5rem; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+        .hero-content p { font-size: 1.25rem; margin-bottom: 2.5rem; opacity: 0.9; }
+
+        /* --- Comunicados --- */
+        .comunicados-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+        .comunicado-card {
+            background-color: var(--color-blanco);
+            border-radius: var(--radio-borde);
+            box-shadow: var(--sombra-suave);
+            border: 1px solid var(--color-gris-borde);
+            display: flex;
+            flex-direction: column;
+            transition: var(--transicion-rapida);
+            overflow: hidden;
+        }
+        .comunicado-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--sombra-profunda);
+        }
+        .comunicado-card img {
+            height: 200px;
+            object-fit: cover;
+            width: 100%;
+        }
+        .comunicado-card-contenido {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .comunicado-card h3 { margin-top: 0; font-size: 1.25rem; }
+        .comunicado-card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--color-gris-secundario);
+        }
+        .etiqueta-estado {
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            font-weight: 700;
+            color: var(--color-blanco);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .etiqueta-estado.nuevo { background-color: var(--color-exito); }
+        .etiqueta-estado.urgente { background-color: var(--color-alerta); }
+        .etiqueta-estado.recordatorio { background-color: var(--color-info); }
+        .comunicado-card p { flex-grow: 1; margin-bottom: 1.5rem; }
+        .comunicado-card .btn { align-self: flex-start; }
+
+        /* --- Tabla General y de Seguimiento --- */
+        .tabla-responsive-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--color-gris-borde);
+            border-radius: var(--radio-borde);
+            box-shadow: var(--sombra-suave);
+        }
+        .tabla-estilizada {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--color-blanco);
+        }
+        .tabla-estilizada th, .tabla-estilizada td {
+            padding: 1rem 1.25rem;
+            text-align: left;
+            border-bottom: 1px solid var(--color-gris-borde);
+        }
+        .tabla-estilizada th {
+            background-color: var(--color-fondo-claro);
+            font-weight: 600;
+            color: var(--color-primario-azul-oscuro);
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+        .tabla-estilizada th:hover { background-color: #e9ecef; }
+        .tabla-estilizada th.sort-asc::after, .tabla-estilizada th.sort-desc::after {
+            content: '';
+            position: absolute;
+            right: 1.25rem;
+            top: 50%;
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            transform: translateY(-50%);
+        }
+        .tabla-estilizada th.sort-asc::after { border-bottom: 5px solid var(--color-primario-azul-medio); }
+        .tabla-estilizada th.sort-desc::after { border-top: 5px solid var(--color-primario-azul-medio); }
+
+        .tabla-estilizada tbody tr:nth-child(even) { background-color: var(--color-fondo-claro); }
+        .tabla-estilizada tbody tr:hover { background-color: #eaf2ff; }
+        .filtros-seguimiento {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background-color: var(--color-blanco);
+            border-radius: var(--radio-borde);
+            box-shadow: var(--sombra-suave);
+        }
+        .filtros-seguimiento input, .filtros-seguimiento select {
+            padding: 0.75rem;
+            border: 1px solid var(--color-gris-borde);
+            border-radius: var(--radio-borde);
+            font-size: 1rem;
+            flex-grow: 1;
+        }
+
+        /* --- Recursos y Formatos --- */
+        .recursos-lista {
+            list-style: none;
+            margin: 0 auto;
+            max-width: 800px;
+        }
+        .recursos-lista li {
+            background-color: var(--color-blanco);
+            margin-bottom: 1rem;
+            border-radius: var(--radio-borde);
+            box-shadow: var(--sombra-suave);
+            transition: var(--transicion-rapida);
+        }
+        .recursos-lista li:hover {
+            transform: translateX(10px);
+            box-shadow: var(--sombra-profunda);
+        }
+        .recursos-lista a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.5rem 2rem;
+            text-decoration: none;
+            color: var(--color-primario-azul-medio);
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+        .recursos-lista a:hover, .recursos-lista a:focus {
+            color: var(--color-primario-azul-oscuro);
+        }
+        .recursos-lista a svg {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+            fill: var(--color-acento-dorado);
+        }
+
+        /* --- Calendario y Formulario --- */
+        .calendario-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem;
+        }
+        .evento-form {
+            background-color: var(--color-blanco);
+            padding: 2.5rem;
+            border-radius: var(--radio-borde);
+            box-shadow: var(--sombra-profunda);
+        }
+        .form-grupo { margin-bottom: 1.5rem; }
+        .form-grupo label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+        .form-grupo input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--color-gris-borde);
+            border-radius: var(--radio-borde);
+            transition: var(--transicion-rapida);
+        }
+        .form-grupo input:focus {
+            border-color: var(--color-acento-dorado);
+            box-shadow: 0 0 0 3px rgba(192, 160, 98, 0.25);
+        }
+
+        /* --- Contacto --- */
+        #contacto { background-color: var(--color-primario-azul-oscuro); color: var(--color-blanco); }
+        #contacto h2 { color: var(--color-blanco); }
+        #contacto h2::after { background-color: var(--color-acento-dorado); }
+        .contacto-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            max-width: 900px;
+            margin: 2rem auto 0;
+        }
+        .contacto-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .contacto-item svg {
+            width: 28px;
+            height: 28px;
+            fill: var(--color-acento-dorado);
+        }
+        #contacto p { max-width: 600px; margin: 0 auto 1rem; }
+        #contacto a { color: var(--color-acento-dorado); font-weight: 600; text-decoration: none; }
+        #contacto a:hover { text-decoration: underline; }
+
+        /* --- Footer --- */
+        .main-footer {
+            background-color: #051325;
+            color: var(--color-gris-borde);
+            text-align: center;
+            padding: 2rem 0;
+            font-size: 0.9rem;
+        }
+        .main-footer a { color: var(--color-blanco); text-decoration: none; }
+        .main-footer a:hover { text-decoration: underline; }
+
+        /* --- Modal --- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+        }
+        .modal-contenido {
+            background-color: var(--color-blanco);
+            margin: 10% auto;
+            padding: 2.5rem;
+            border-radius: var(--radio-borde);
+            max-width: 600px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: modal-animacion 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        @keyframes modal-animacion {
+            from {transform: scale(0.9) translateY(-20px); opacity: 0;}
+            to {transform: scale(1) translateY(0); opacity: 1;}
+        }
+        .modal-cerrar {
+            color: var(--color-gris-secundario);
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 2.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            background: none;
+            line-height: 1;
+        }
+        .modal-cerrar:hover, .modal-cerrar:focus {
+            color: var(--color-gris-texto);
+        }
+        #modal-cuerpo {
+            margin-top: 1rem;
+        }
+        
+        /* --- Botón Scroll to Top --- */
+        #scroll-to-top {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 999;
+            border: none;
+            outline: none;
+            background-color: var(--color-primario-azul-medio);
+            color: white;
+            cursor: pointer;
+            padding: 0;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+            box-shadow: var(--sombra-profunda);
+            transition: var(--transicion-rapida);
+        }
+        #scroll-to-top:hover {
+            background-color: var(--color-primario-azul-oscuro);
+            transform: translateY(-5px);
+        }
+
+        /* --- Responsive Design (Mobile-first) --- */
+        @media (min-width: 768px) {
+            .calendario-container { grid-template-columns: 2fr 1.5fr; }
+        }
+
+        @media (max-width: 767px) {
+            .container { padding: 0 1rem; }
+            section { padding: 3rem 0; }
+            h1 { font-size: 2.2rem; }
+            .hero-content h1 { font-size: 2.5rem; }
+            
+            .main-header { padding: 1rem 0; }
+            .main-nav {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background-color: var(--color-blanco);
+                box-shadow: var(--sombra-suave);
+            }
+            .main-nav.activo {
+                display: block;
+            }
+            .main-nav ul {
+                flex-direction: column;
+            }
+            .main-nav a {
+                display: block;
+                padding: 1rem;
+                text-align: center;
+                border-bottom: 1px solid var(--color-gris-borde);
+            }
+            .main-nav a::after { bottom: 0; left: 0; right: 0; height: 3px; }
+            .menu-toggle {
+                display: block;
+            }
+        }
+    </style>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+
+    <header class="main-header" id="main-header">
+        <div class="container">
+            <!-- TODO: Reemplazar texto por el logo oficial de la Universidad Continental. -->
+            <a href="#inicio" class="logo">UC | Coordinación Académica</a>
+
+            <nav class="main-nav" id="main-nav">
+                <ul>
+                    <li><a href="#inicio">Inicio</a></li>
+                    <li><a href="#comunicados">Comunicados</a></li>
+                    <li><a href="#seguimiento">Seguimiento</a></li>
+                    <li><a href="#recursos">Recursos</a></li>
+                    <li><a href="#calendario">Calendario</a></li>
+                    <li><a href="#contacto">Contacto</a></li>
+                </ul>
+            </nav>
+            <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú de navegación" aria-expanded="false">
+                &#9776;
+            </button>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- =======================
+             Sección Inicio / Hero
+             ======================= -->
+        <section id="inicio">
+            <div class="hero-bg" id="hero-bg"></div>
+            <div class="hero-content container">
+                <!-- TODO: Reemplazar por logo oficial -->
+                <div class="logo">Universidad Continental</div>
+                <h1>Portal de Coordinación Académica</h1>
+                <p>Espacio interno de gestión y comunicación para docentes de Ingeniería de Sistemas e Informática e Ingeniería Empresarial - Modalidad A Distancia.</p>
+                <a href="#comunicados" class="btn btn-primario">Ver Comunicaciones</a>
+            </div>
+        </section>
+
+        <!-- ==========================
+             Sección Comunicados & Noticias
+             ========================== -->
+        <section id="comunicados">
+            <div class="container">
+                <h2>Comunicados y Noticias</h2>
+                <div class="comunicados-grid">
+                    <!-- Contenido de ejemplo para comunicados -->
+                    <div class="comunicado-card">
+                        <!-- TODO: Reemplazar por una imagen relevante al comunicado -->
+                        <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=600&auto=format&fit=crop" alt="Persona escribiendo en un cuaderno" loading="lazy">
+                        <div class="comunicado-card-contenido">
+                            <div class="comunicado-card-meta">
+                                <span class="fecha">05 de Agosto, 2024</span>
+                                <span class="etiqueta-estado nuevo">Nuevo</span>
+                            </div>
+                            <h3>Actualización de Plantillas de Sílabos</h3>
+                            <p>Se han actualizado las plantillas de sílabos para el periodo 2024-2. Por favor, descargar y utilizar la nueva versión.</p>
+                            <button class="btn btn-primario open-modal-btn" data-title="Actualización de Plantillas de Sílabos" data-content="<!-- TODO: Texto detallado del comunicado -->Estimados docentes, se les informa que las plantillas para la elaboración de sílabos del periodo académico 2024-2 han sido actualizadas. Los cambios incluyen ajustes en las competencias y la bibliografía base. Pueden encontrar los nuevos formatos en la sección 'Recursos y Formatos' de este portal. Es de carácter obligatorio el uso de esta nueva versión.">Ver detalle</button>
+                        </div>
+                    </div>
+                    <div class="comunicado-card">
+                        <!-- TODO: Reemplazar por una imagen relevante al comunicado -->
+                        <img src="https://images.unsplash.com/photo-1556761175-b413da4b248a?q=80&w=600&auto=format&fit=crop" alt="Personas firmando documentos" loading="lazy">
+                        <div class="comunicado-card-contenido">
+                            <div class="comunicado-card-meta">
+                                <span class="fecha">02 de Agosto, 2024</span>
+                                <span class="etiqueta-estado urgente">Urgente</span>
+                            </div>
+                            <h3>Cierre de Actas Periodo 2024-1</h3>
+                            <p>Recordatorio final para el cierre y envío de actas de notas correspondientes al periodo 2024-1. Fecha límite: 07/08/2024.</p>
+                            <button class="btn btn-primario open-modal-btn" data-title="Cierre de Actas Periodo 2024-1" data-content="<!-- TODO: Texto detallado del comunicado -->Se reitera a toda la plana docente que la fecha impostergable para el cierre de actas de notas del periodo 2024-1 es el miércoles 7 de agosto. Agradeceremos tomar las previsiones del caso para evitar inconvenientes.">Ver detalle</button>
+                        </div>
+                    </div>
+                    <div class="comunicado-card">
+                        <!-- TODO: Reemplazar por una imagen relevante al comunicado -->
+                        <img src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?q=80&w=600&auto=format&fit=crop" alt="Reunión de equipo en una oficina" loading="lazy">
+                        <div class="comunicado-card-contenido">
+                            <div class="comunicado-card-meta">
+                                <span class="fecha">01 de Agosto, 2024</span>
+                                <span class="etiqueta-estado recordatorio">Recordatorio</span>
+                            </div>
+                            <h3>Reunión de Coordinación de Inicio de Ciclo</h3>
+                            <p>Se convoca a la reunión general de coordinación para el inicio del ciclo 2024-2. La asistencia es obligatoria.</p>
+                            <button class="btn btn-primario open-modal-btn" data-title="Reunión de Coordinación de Inicio de Ciclo" data-content="<!-- TODO: Texto detallado del comunicado -->La reunión de coordinación se llevará a cabo el día viernes 9 de agosto a las 10:00 AM a través de nuestro canal oficial de Teams. Se tratarán puntos importantes sobre el nuevo ciclo académico. El enlace será compartido por correo electrónico.">Ver detalle</button>
+                        </div>
+                    </div>
+                    <div class="comunicado-card">
+                        <!-- TODO: Reemplazar por una imagen relevante al comunicado -->
+                        <img src="https://images.unsplash.com/photo-1588196749597-9ff075ee6b5b?q=80&w=600&auto=format&fit=crop" alt="Capacitación en línea" loading="lazy">
+                        <div class="comunicado-card-contenido">
+                            <div class="comunicado-card-meta">
+                                <span class="fecha">28 de Julio, 2024</span>
+                                <span class="etiqueta-estado nuevo">Nuevo</span>
+                            </div>
+                            <h3>Capacitación sobre Rúbricas de Evaluación</h3>
+                            <p>Invitación a la capacitación sobre el uso efectivo de rúbricas de evaluación en el aula virtual. Inscripciones abiertas.</p>
+                            <button class="btn btn-primario open-modal-btn" data-title="Capacitación sobre Rúbricas de Evaluación" data-content="<!-- TODO: Texto detallado del comunicado -->Como parte de nuestro plan de mejora continua, se ofrecerá una capacitación sobre la creación y aplicación de rúbricas de evaluación. La sesión será el 12 de agosto. Para registrarse, por favor, sigan el enlace enviado a sus correos institucionales.">Ver detalle</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================
+             Sección Coordinación Docente
+             ========================== -->
+        <section id="coordinacion">
+            <div class="container">
+                <h2>Coordinación Docente</h2>
+                <!-- TODO: Agregar contenido y enlaces a actas oficiales. -->
+                <div class="tabla-responsive-wrapper">
+                    <table class="tabla-estilizada">
+                        <thead>
+                            <tr>
+                                <th>Tipo de Documento</th>
+                                <th>Descripción</th>
+                                <th>Fecha de Última Actualización</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Lineamientos Generales</td>
+                                <td>Directrices sobre la gestión de cursos en modalidad a distancia.</td>
+                                <td>15/07/2024</td>
+                            </tr>
+                             <tr>
+                                <td>Roles y Funciones</td>
+                                <td>Descripción de responsabilidades del personal docente y de coordinación.</td>
+                                <td>01/06/2024</td>
+                            </tr>
+                             <tr>
+                                <td>Acta de Reunión 005-2024</td>
+                                <td>Acuerdos sobre el proceso de evaluación final del periodo 2024-1.</td>
+                                <td>10/07/2024</td>
+                            </tr>
+                             <tr>
+                                <td>Acta de Reunión 006-2024</td>
+                                <td>Planificación y asignación de carga académica para el periodo 2024-2.</td>
+                                <td>25/07/2024</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- =====================================
+             Sección Gestión y Seguimiento Académico
+             ===================================== -->
+        <section id="seguimiento">
+            <div class="container">
+                <h2>Gestión y Seguimiento Académico</h2>
+                <div class="filtros-seguimiento">
+                    <input type="text" id="filtro-texto" placeholder="Buscar por curso, docente, NRC...">
+                    <select id="filtro-estado">
+                        <option value="">Todos los estados</option>
+                        <option value="A tiempo">A tiempo</option>
+                        <option value="Con retraso">Con retraso</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Completado">Completado</option>
+                    </select>
+                     <select id="filtro-periodo">
+                        <option value="">Todos los periodos</option>
+                        <option value="2024-2">2024-2</option>
+                        <option value="2024-1">2024-1</option>
+                    </select>
+                </div>
+
+                <div class="tabla-responsive-wrapper">
+                    <table class="tabla-estilizada" id="tabla-seguimiento">
+                        <thead>
+                            <tr>
+                                <th data-col="0">NRC</th>
+                                <th data-col="1">Curso</th>
+                                <th data-col="2">Docente</th>
+                                <th data-col="3">Periodo</th>
+                                <th data-col="4">Semana</th>
+                                <th data-col="5">Entregables</th>
+                                <th data-col="6">Estado</th>
+                                <th data-col="7">Observaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Contenido de ejemplo para la tabla de seguimiento -->
+                            <tr><td>14523</td><td>Cálculo Diferencial</td><td>García, Ana</td><td>2024-2</td><td>2</td><td>Calificación Tarea 1</td><td>A tiempo</td><td>-</td></tr>
+                            <tr><td>14524</td><td>Algoritmos y Estructuras de Datos</td><td>Torres, Luis</td><td>2024-2</td><td>2</td><td>Foro Semana 1</td><td>Completado</td><td>-</td></tr>
+                            <tr><td>14525</td><td>Comunicación y Argumentación</td><td>Pérez, Carla</td><td>2024-2</td><td>1</td><td>Material de clase</td><td>Con retraso</td><td>Docente notificó problema técnico.</td></tr>
+                            <tr><td>14526</td><td>Base de Datos</td><td>Ramos, Jorge</td><td>2024-2</td><td>3</td><td>Revisión Pares T1</td><td>Pendiente</td><td>-</td></tr>
+                            <tr><td>14527</td><td>Ingeniería de Software I</td><td>Mendoza, Sofía</td><td>2024-2</td><td>2</td><td>Calificación Tarea 1</td><td>A tiempo</td><td>-</td></tr>
+                            <tr><td>13981</td><td>Cálculo Integral</td><td>García, Ana</td><td>2024-1</td><td>16</td><td>Cierre de actas</td><td>Completado</td><td>Cerrado el 01/08.</td></tr>
+                            <tr><td>13982</td><td>Programación Orientada a Objetos</td><td>Torres, Luis</td><td>2024-1</td><td>16</td><td>Cierre de actas</td><td>Completado</td><td>-</td></tr>
+                            <tr><td>13985</td><td>Arquitectura de Computadoras</td><td>Mendoza, Sofía</td><td>2024-1</td><td>15</td><td>Retroalimentación Examen Final</td><td>Con retraso</td><td>Pendiente envío masivo.</td></tr>
+                            <tr><td>14528</td><td>Gestión de Proyectos Empresariales</td><td>Vega, Mario</td><td>2024-2</td><td>1</td><td>Foro de Presentación</td><td>Completado</td><td>-</td></tr>
+                            <tr><td>14529</td><td>Innovación y Emprendimiento</td><td>Luna, Patricia</td><td>2024-2</td><td>2</td><td>Feedback Avance 1</td><td>Pendiente</td><td>-</td></tr>
+                            <tr><td>14530</td><td>Sistemas de Información Gerencial</td><td>Ramos, Jorge</td><td>2024-2</td><td>2</td><td>Calificación Control Lectura 1</td><td>A tiempo</td><td>-</td></tr>
+                            <tr><td>13988</td><td>Modelado de Negocios</td><td>Vega, Mario</td><td>2024-1</td><td>16</td><td>Cierre de actas</td><td>Completado</td><td>-</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =======================
+             Sección Recursos y Formatos
+             ======================= -->
+        <section id="recursos">
+            <div class="container">
+                <h2>Recursos y Formatos</h2>
+                <ul class="recursos-lista">
+                    <!-- TODO: Reemplazar los '#' con las URLs oficiales a los documentos. -->
+                    <li><a href="#" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M8,12H16V14H8V12M8,16H16V18H8V16Z" /></svg>Plantilla de Sílabo por Competencias 2024-2</a></li>
+                    <li><a href="#" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M8,12H16V14H8V12M8,16H16V18H8V16Z" /></svg>Formato de Informe de Actividades Semanal</a></li>
+                    <li><a href="#" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4M11,6.5V11.42L15.42,15.84L16.13,15.13L12.25,11.25V6.5H11M13,11.15L15.5,13.65V12.27L13,9.77V11.15Z" /></svg>Reglamento de Evaluación del Estudiante</a></li>
+                    <li><a href="#" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12,2C6.48,2 2,6.48 2,12C2,17.52 6.48,22 12,22C17.52,22 22,17.52 22,12C22,6.48 17.52,2 12,2M11,16.5L6.5,12L7.91,10.59L11,13.67L16.09,8.59L17.5,10L11,16.5Z" /></svg>Manual de Uso del Aula Virtual para Docentes</a></li>
+                    <li><a href="#" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z" /></svg>Guía de Buenas Prácticas en Tutoría Virtual</a></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ==========================
+             Sección Calendario y Reuniones
+             ========================== -->
+        <section id="calendario">
+            <div class="container calendario-container">
+                <div>
+                    <h3>Próximos Hitos y Reuniones</h3>
+                    <div class="tabla-responsive-wrapper">
+                        <table class="tabla-estilizada" id="tabla-calendario">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Evento</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Contenido de ejemplo y para JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="evento-form">
+                    <h3>Agregar Evento al Calendario</h3>
+                    <form id="form-evento">
+                        <div class="form-grupo">
+                            <label for="evento-fecha">Fecha</label>
+                            <input type="date" id="evento-fecha" required>
+                        </div>
+                        <div class="form-grupo">
+                            <label for="evento-nombre">Nombre del Evento</label>
+                            <input type="text" id="evento-nombre" placeholder="Ej: Reunión de área" required>
+                        </div>
+                        <button type="submit" class="btn btn-primario">Agregar Evento</button>
+                        <p id="confirmacion-form" style="display:none; color: var(--color-exito); margin-top: 1rem;"></p>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- =======================
+             Sección Contacto y Soporte
+             ======================= -->
+        <section id="contacto">
+            <div class="container" style="text-align: center;">
+                <h2>Contacto y Soporte</h2>
+                <p>Canales de comunicación para consultas y soporte académico.</p>
+                <!-- TODO: Reemplazar con la información de contacto oficial. -->
+                <div class="contacto-grid">
+                     <div class="contacto-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22 6C22 4.9 21.1 4 20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6M20 6L12 11L4 6H20M20 18H4V8L12 13L20 8V18Z" /></svg>
+                        <a href="mailto:coordinacion.ingenieria.distancia@ucontinental.edu.pe">coordinacion.ingenieria.distancia@ucontinental.edu.pe</a>
+                     </div>
+                     <div class="contacto-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M16.2,16.2L11,13V7H12.5V12.2L17,14.9L16.2,16.2Z" /></svg>
+                        <span>Lunes a Viernes de 9:00 a 18:00 hrs.</span>
+                     </div>
+                     <div class="contacto-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17,14V17A1,1 0 0,1 16,18H13A1,1 0 0,1 12,17V15H11V14H7V17A1,1 0 0,1 6,18H3A1,1 0 0,1 2,17V7A1,1 0 0,1 3,6H6A1,1 0 0,1 7,7V10H12V7A1,1 0 0,1 13,6H16A1,1 0 0,1 17,7V10H18V7A3,3 0 0,0 15,4H13A3,3 0 0,0 10,7V10.1A5,5 0 0,1 12,10A5,5 0 0,1 17,15V14M21,14V17A1,1 0 0,1 20,18H19V14H21M8,7H4V16H6V11H8V7M15,8H13V10H15V8M20,6H19V12A1,1 0 0,1 18,13H17V12A3,3 0 0,0 14,9H12.9A3,3 0 0,0 10,12V13H8V12A3,3 0 0,0 5,9H4A3,3 0 0,0 1,12V17A3,3 0 0,0 4,20H6A3,3 0 0,0 9,17V16H10V17A3,3 0 0,0 13,20H15A3,3 0 0,0 18,17V16H20A3,3 0 0,0 23,13V7A3,3 0 0,0 20,4H18V6H20V7Z" /></svg>
+                         <a href="#">Canal de Teams de Coordinación</a>
+                     </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container">
+            <!-- TODO: Reemplazar con el texto y enlaces oficiales del footer. -->
+            <p>&copy; 2024 Universidad Continental. Todos los derechos reservados.</p>
+            <p><a href="#">Políticas de Privacidad</a> | <a href="#">Términos de Uso</a></p>
+        </div>
+    </footer>
+    
+    <button id="scroll-to-top" title="Volver arriba">&#8679;</button>
+
+    <!-- =======================
+         Modal para Comunicados
+         ======================= -->
+    <div id="comunicado-modal" class="modal">
+        <div class="modal-contenido" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+            <button class="modal-cerrar" aria-label="Cerrar">&times;</button>
+            <h3 id="modal-titulo"></h3>
+            <div id="modal-cuerpo"></div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- Navegación responsive (menú hamburguesa) ---
+        const menuToggle = document.getElementById('menu-toggle');
+        const mainNav = document.getElementById('main-nav');
+        menuToggle.addEventListener('click', () => {
+            const isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
+            mainNav.classList.toggle('activo');
+            menuToggle.setAttribute('aria-expanded', !isExpanded);
+        });
+        
+        // --- Cerrar menú móvil al hacer clic en un enlace ---
+        mainNav.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (mainNav.classList.contains('activo')) {
+                    mainNav.classList.remove('activo');
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+        });
+
+        // --- Efecto Parallax en Hero ---
+        const heroBg = document.getElementById('hero-bg');
+        const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const handleParallax = () => {
+            if (motionQuery.matches || window.innerWidth < 768) return;
+            heroBg.style.transform = `translateY(${window.scrollY * 0.4}px)`;
+        };
+        window.addEventListener('scroll', handleParallax, { passive: true });
+        
+        // --- Encabezado dinámico al hacer scroll ---
+        const header = document.getElementById('main-header');
+        window.addEventListener('scroll', () => {
+            header.classList.toggle('scrolled', window.scrollY > 50);
+        });
+        
+        // --- Navegación activa según la sección visible ---
+        const sections = document.querySelectorAll('main section[id]');
+        const navLinks = document.querySelectorAll('.main-nav a');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.id;
+                    navLinks.forEach(link => {
+                        link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+                    });
+                }
+            });
+        }, { rootMargin: '-50% 0px -50% 0px' });
+        sections.forEach(section => observer.observe(section));
+
+
+        // --- Gestión del Modal de Comunicados ---
+        const modal = document.getElementById('comunicado-modal');
+        const modalTitulo = document.getElementById('modal-titulo');
+        const modalCuerpo = document.getElementById('modal-cuerpo');
+        const cerrarModalBtn = modal.querySelector('.modal-cerrar');
+        const openModalBtns = document.querySelectorAll('.open-modal-btn');
+        let previouslyFocusedElement = null;
+
+        const openModal = (title, content) => {
+            previouslyFocusedElement = document.activeElement;
+            modalTitulo.textContent = title;
+            modalCuerpo.innerHTML = content;
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            cerrarModalBtn.focus();
+        };
+
+        const closeModal = () => {
+            modal.style.display = 'none';
+            document.body.style.overflow = '';
+            if (previouslyFocusedElement) {
+                previouslyFocusedElement.focus();
+            }
+        };
+
+        openModalBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                openModal(btn.dataset.title, btn.dataset.content);
+            });
+        });
+
+        cerrarModalBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => (e.target === modal) && closeModal());
+        document.addEventListener('keydown', (e) => (e.key === 'Escape' && modal.style.display === 'block') && closeModal());
+
+        // --- Filtros y Ordenamiento de Tabla de Seguimiento ---
+        const tablaSeguimiento = document.getElementById('tabla-seguimiento');
+        const tbodySeguimiento = tablaSeguimiento.querySelector('tbody');
+        const filtroTexto = document.getElementById('filtro-texto');
+        const filtroEstado = document.getElementById('filtro-estado');
+        const filtroPeriodo = document.getElementById('filtro-periodo');
+        const headers = tablaSeguimiento.querySelectorAll('th[data-col]');
+
+        const aplicarFiltros = () => {
+            const texto = filtroTexto.value.toLowerCase();
+            const estado = filtroEstado.value.toLowerCase();
+            const periodo = filtroPeriodo.value;
+
+            Array.from(tbodySeguimiento.rows).forEach(row => {
+                const rowText = row.textContent.toLowerCase();
+                const estadoRow = row.cells[6].textContent.toLowerCase();
+                const periodoRow = row.cells[3].textContent;
+
+                const textoMatch = rowText.includes(texto);
+                const estadoMatch = !estado || estadoRow.includes(estado);
+                const periodoMatch = !periodo || periodoRow === periodo;
+
+                row.style.display = (textoMatch && estadoMatch && periodoMatch) ? '' : 'none';
+            });
+        };
+
+        [filtroTexto, filtroEstado, filtroPeriodo].forEach(el => el.addEventListener('input', aplicarFiltros));
+        
+        headers.forEach(header => {
+            header.addEventListener('click', () => {
+                const column = parseInt(header.dataset.col, 10);
+                const isAsc = header.classList.contains('sort-asc');
+                const sortDir = isAsc ? 'desc' : 'asc';
+
+                headers.forEach(h => h.classList.remove('sort-asc', 'sort-desc'));
+                header.classList.add(`sort-${sortDir}`);
+                
+                const rows = Array.from(tbodySeguimiento.rows);
+
+                rows.sort((a, b) => {
+                    let valA = a.cells[column].textContent.trim();
+                    let valB = b.cells[column].textContent.trim();
+
+                    if (!isNaN(valA) && !isNaN(valB)) {
+                        return (parseFloat(valA) - parseFloat(valB)) * (sortDir === 'asc' ? 1 : -1);
+                    }
+                    return valA.localeCompare(valB, 'es', { numeric: true }) * (sortDir === 'asc' ? 1 : -1);
+                });
+                
+                rows.forEach(row => tbodySeguimiento.appendChild(row));
+            });
+        });
+
+        // --- Gestión del Calendario con localStorage ---
+        const formEvento = document.getElementById('form-evento');
+        const tablaCalendarioBody = document.getElementById('tabla-calendario').querySelector('tbody');
+        const confirmacionForm = document.getElementById('confirmacion-form');
+        
+        let eventos = JSON.parse(localStorage.getItem('eventosAcademicos')) || [
+            { fecha: '2024-08-09', nombre: 'Reunión de Coordinación Inicio de Ciclo' },
+            { fecha: '2024-08-12', nombre: 'Capacitación sobre Rúbricas de Evaluación' },
+            { fecha: '2024-08-15', nombre: 'Fecha límite carga de materiales Semana 1' },
+            { fecha: '2024-08-19', nombre: 'Inicio de clases Periodo 2024-2' },
+            { fecha: '2024-09-01', nombre: 'Fecha límite envío de sílabos firmados' }
+        ];
+
+        const guardarEventos = () => localStorage.setItem('eventosAcademicos', JSON.stringify(eventos));
+
+        const renderizarCalendario = () => {
+            tablaCalendarioBody.innerHTML = '';
+            eventos.sort((a,b) => new Date(a.fecha) - new Date(b.fecha));
+            eventos.forEach(({ fecha, nombre }) => {
+                const row = tablaCalendarioBody.insertRow();
+                const fechaFormateada = new Date(fecha + 'T12:00:00Z').toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' });
+                row.innerHTML = `<td>${fechaFormateada}</td><td>${nombre}</td>`;
+            });
+        };
+        
+        formEvento.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fecha = document.getElementById('evento-fecha').value;
+            const nombre = document.getElementById('evento-nombre').value;
+
+            if (fecha && nombre) {
+                eventos.push({ fecha, nombre });
+                guardarEventos();
+                renderizarCalendario();
+                formEvento.reset();
+                confirmacionForm.textContent = "Evento agregado con éxito.";
+                confirmacionForm.style.display = 'block';
+                setTimeout(() => { confirmacionForm.style.display = 'none'; }, 3000);
+            }
+        });
+        
+        // --- Botón Scroll to Top ---
+        const scrollToTopBtn = document.getElementById('scroll-to-top');
+        window.addEventListener('scroll', () => {
+            scrollToTopBtn.style.display = (window.scrollY > 300) ? 'block' : 'none';
+        });
+        scrollToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // --- Carga inicial de datos ---
+        renderizarCalendario();
+    });
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
